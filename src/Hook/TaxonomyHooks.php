@@ -10,11 +10,16 @@ use Drupal\s360_base_theme\ThemeHelper;
 /**
  * Hook implementations for taxonomy preprocessing.
  *
- * This class provides centralized node preprocessing functionality. Each menu
- * should have its own protected preprocessing method.
+ * This class provides centralized taxonomy term preprocessing functionality.
+ * Each vocabulary should have its own protected preprocessing method.
  *
  * TaxonomyTerm-specific methods:
- *  `protected function preprocess[BundleName](&$variables, $term)`.
+ * @code
+ * protected function preprocess[BundleName](
+ *  array &$variables,
+ *  TermInterface $term
+ * )
+ * @endcode
  */
 final class TaxonomyHooks {
 

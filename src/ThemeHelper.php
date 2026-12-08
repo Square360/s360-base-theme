@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\s360_base_theme;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -104,7 +105,7 @@ final class ThemeHelper {
    *   name: string,
    *   icon: string,
    *   family: string,
-   * }
+   *   }
    *   Information about the social network.
    */
   public static function getSocialInfo(string $social_name): array {
@@ -172,12 +173,13 @@ final class ThemeHelper {
     return [
       'name' => 'Website',
       'icon' => 'globe',
-      'family' => 'far'
+      'family' => 'far',
     ];
   }
 
   /**
    * Validates that a content entity field exists and has at least one value.
+   *
    * Returns the field item list when the field is available and non-empty.
    * Returns NULL when the field is missing or empty.
    *

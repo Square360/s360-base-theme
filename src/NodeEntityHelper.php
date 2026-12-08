@@ -6,7 +6,6 @@ namespace Drupal\s360_base_theme;
 
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
-use Drupal\s360_base_theme\ThemeHelper;
 
 /**
  * Helper class for node entity operations.

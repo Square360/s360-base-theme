@@ -30,7 +30,6 @@ final class BlockHooks {
     }
 
     $block_plugin_method = 'preprocess' . ThemeHelper::toPascalCase($base_plugin_id);
-
     if (method_exists($this, $block_plugin_method)) {
       $this->$block_plugin_method($variables);
     }

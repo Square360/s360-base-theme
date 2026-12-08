@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\s360_base_theme;
 
+use Drupal\media\MediaInterface;
 use Drupal\paragraphs\ParagraphInterface;
-use Drupal\s360_base_theme\ThemeHelper;
 
 /**
  * Helper class for paragraphs entity operations.
@@ -31,7 +31,7 @@ final class ParagraphsEntityHelper {
 
     $media = $field_erm_image->entity;
 
-    if (!$media instanceof \Drupal\media\MediaInterface) {
+    if (!$media instanceof MediaInterface) {
       return;
     }
 

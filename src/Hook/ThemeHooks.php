@@ -209,11 +209,11 @@ final class ThemeHooks {
    * Implements hook_theme().
    */
   #[Hook('theme')]
-  function theme($existing, $type, $theme, $path) {
+  public function theme($existing, $type, $theme, $path) {
     return [
       'social_icon' => [
         'variables' => [
-          'social_name' => NULL
+          'social_name' => NULL,
         ],
         'path' => "{$this->themePath}/ui/src/templates/misc",
       ],

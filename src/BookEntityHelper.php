@@ -43,8 +43,8 @@ final class BookEntityHelper {
       return NULL;
     }
 
-    // The root is depth 1, so its children start at depth 2.
-    // Expanded, so the whole tree to $depth is built, not only the active trail.
+    // The root is depth 1, so its children start at depth 2. Expanded, so the
+    // whole tree to $depth is built, not only the active trail.
     $tree_data = $book_manager->bookTreeAllData($bid, $root_link, $depth + 1, NULL, TRUE);
     $tree = reset($tree_data);
 
@@ -88,7 +88,7 @@ final class BookEntityHelper {
           'title_override' => $parent['title_override'],
           'url' => $parent['url'],
           'attributes' => new Attribute([
-            'class' => 'menu__item--parent'
+            'class' => 'menu__item--parent',
           ]),
           'below' => [],
           'in_active_trail' => FALSE,

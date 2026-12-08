@@ -83,9 +83,9 @@ final class MediaEntityHelper {
    *   The input video URL.
    *
    * @return array{
-   *  provider: string,
-   *  video_id: string,
-   * }|null
+   *   provider: string,
+   *   video_id: string,
+   *   }|null
    */
   public static function extractVideoDetailsFromUrl(string $url): ?array {
     return static::getYouTubeDetailsFromUrl($url) ?? static::getVimeoDetailsFromUrl($url);

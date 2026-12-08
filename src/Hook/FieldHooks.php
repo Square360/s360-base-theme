@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\s360_base_theme\Hook;
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Url;
 use Drupal\s360_base_theme\ThemeHelper;
 
 /**
@@ -15,14 +17,8 @@ use Drupal\s360_base_theme\ThemeHelper;
  * flexible theming:
  *
  * Field-specific methods:
- *   Some fields like "title" don't start with "field_", but the method to
- *   process them will.
  *  `protected function preprocessField[FieldName](&$variables)`
- *   Example: `preprocessFieldTitle()`, `preprocessFieldBody()`
- *
- * Field type methods:
  *  `protected function preprocessType[FieldType](&$variables)`
- *   Example: `preprocessTypeEntityReference()`, `preprocessTypeImage()`
  */
 final class FieldHooks {
 
@@ -46,7 +42,6 @@ final class FieldHooks {
       }
 
       $field_name_method = 'preprocessField' . ThemeHelper::toPascalCase($field_name);
-
       if (method_exists($this, $field_name_method)) {
         $this->$field_name_method($variables);
       }
@@ -62,7 +57,6 @@ final class FieldHooks {
       $field_type !== ''
     ) {
       $field_type_method = 'preprocessType' . ThemeHelper::toPascalCase($field_type);
-
       if (method_exists($this, $field_type_method)) {
         $this->$field_type_method($variables);
       }
@@ -70,7 +64,7 @@ final class FieldHooks {
   }
 
   /**
-   * Implements hook_preprocess_field() for field_social_links.
+   * Preprocesses field_social_links field variables.
    */
   protected function preprocessFieldSocialLinks(array &$variables) {
     $element = $variables['element'] ?? NULL;
@@ -81,7 +75,7 @@ final class FieldHooks {
 
     $object = $element['#object'] ?? NULL;
 
-    if (!$object instanceof \Drupal\Core\Entity\EntityInterface) {
+    if (!$object instanceof EntityInterface) {
       return;
     }
 
@@ -91,7 +85,7 @@ final class FieldHooks {
       $url = $item['content']['#url'] ?? NULL;
       $item_content_title = &$item['content']['#title'];
 
-      if (!$url instanceof \Drupal\Core\Url) {
+      if (!$url instanceof Url) {
         continue;
       }
 

@@ -13,7 +13,8 @@ use Drupal\s360_base_theme\ThemeHelper;
 /**
  * Hook implementations for form preprocessing.
  *
- * This class provides centralized form preprocessing functionality.
+ * This class provides centralized preprocessing for forms, webforms, form
+ * elements, and form input types.
  */
 final class FormHooks {
 
@@ -74,7 +75,7 @@ final class FormHooks {
       }
 
       // Applies only type matches one of the following.
-      if (in_array($element['#type'], ['email', 'textarea', 'textfield', 'url', 'tel'])) {
+      if (in_array($element['#type'], ['email', 'textarea', 'text', 'url', 'tel', 'password', 'search', 'number'])) {
         $variables['attributes']['class'][] = 'form__element--floating-label';
       }
     }
@@ -92,12 +93,10 @@ final class FormHooks {
     }
 
     // Create an error attribute.
-    $variables['error']['attributes'] = new Attribute();
-    $variables['error']['attributes']['class'] = 'form__element-error-message';
+    $variables['error']['attributes'] = new Attribute(['class' => ['form__element-error-message']]);
 
     // Create a description attribute.
-    $variables['description']['attributes']['class'] = new Attribute();
-    $variables['description']['attributes']['class'][] = 'form__description';
+    $variables['description']['attributes']['class'] = new Attribute(['class' => ['form__description']]);
   }
 
   /**

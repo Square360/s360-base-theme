@@ -9,7 +9,7 @@ use Drupal\Core\Render\Markup;
 use Drupal\s360_base_theme\ThemeHelper;
 
 /**
- * Hook implementations for views.
+ * Hook implementations for views preprocessing.
  */
 final class ViewsHooks {
 
@@ -24,8 +24,11 @@ final class ViewsHooks {
     $view_plugin_id = $view_style_plugin->getPluginId();
     $view_id = $view->id();
     $view_current_display = $view->current_display;
+    $view_total_rows = $view->total_rows ?? 0;
 
-    $variables['attributes']['style'] = "--view--total-rows: {$view->total_rows}";
+    if ($view_total_rows) {
+      $variables['attributes']['style'] = "--view--total-rows: {$view_total_rows}";
+    }
 
     // Wrap the view results within a class for better styling control.
     if (isset($variables['header']['result']['#markup'])) {
@@ -74,12 +77,12 @@ final class ViewsHooks {
       }
     }
 
-    $view_method = ThemeHelper::toPascalCase("preprocessView{$view_id}");
+    $view_method = 'preprocessView' . ThemeHelper::toPascalCase($view_id);
     if (method_exists($this, $view_method)) {
       $this->$view_method($variables, $view);
     }
 
-    $view_display_method = ThemeHelper::toPascalCase("preprocessView{$view_id}{$view_current_display}");
+    $view_display_method = 'preprocessView' . ThemeHelper::toPascalCase("{$view_id}{$view_current_display}");
     if (method_exists($this, $view_display_method)) {
       $this->$view_display_method($variables, $view);
     }

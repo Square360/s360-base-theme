@@ -71,7 +71,7 @@ final class MediaHooks {
       );
 
       $existing_style = $variables['attributes']['style'] ?? '';
-      $variables['attributes']['style'] = trim($existing_style . ' ' . $custom_properties);
+      $variables['attributes']['style'] = trim("{$existing_style} {$custom_properties}");
     }
   }
 
@@ -83,7 +83,7 @@ final class MediaHooks {
    * @param \Drupal\media\MediaInterface $media
    *   The Document media entity.
    */
-  protected function preprocessDocument(array &$variables, MediaInterface $media): void {  }
+  protected function preprocessDocument(array &$variables, MediaInterface $media): void {}
 
   /**
    * Preprocesses Remote Video media bundle variables.

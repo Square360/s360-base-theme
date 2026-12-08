@@ -23,7 +23,7 @@ use Drupal\s360_base_theme\ThemeHelper;
  * Hook implementations for paragraphs preprocessing.
  *
  * This class provides centralized paragraphs preprocessing functionality. Each
- * menu should have its own protected preprocessing method.
+ * paragraph type should have its own protected preprocessing method.
  *
  * Paragraphs-specific methods:
  *  `protected function preprocess[BundleName](&$variables, $paragraph)`.
@@ -72,7 +72,7 @@ final class ParagraphHooks {
    * @param array $variables
    *   The paragraph variables array being preprocessed.
    * @param \Drupal\paragraphs\ParagraphInterface $paragraph
-   *   The Views Reference paragraph entity.
+   *   The Document List paragraph entity.
    */
   protected function preprocessDocumentList(&$variables, ParagraphInterface $paragraph): void {
     $variables['documents'] = '';
@@ -84,7 +84,7 @@ final class ParagraphHooks {
    * @param array $variables
    *   The paragraph variables array being preprocessed.
    * @param \Drupal\paragraphs\ParagraphInterface $paragraph
-   *   The Views Reference paragraph entity.
+   *   The Curated Content paragraph entity.
    */
   protected function preprocessCuratedContent(&$variables, ParagraphInterface $paragraph): void {
     $field_content_view_mode = ThemeHelper::validateField($paragraph, 'field_content_view_mode');
@@ -154,7 +154,7 @@ final class ParagraphHooks {
    * @param array $variables
    *   The paragraph variables array being preprocessed.
    * @param \Drupal\paragraphs\ParagraphInterface $paragraph
-   *   The Views Reference paragraph entity.
+   *   The Embed Code paragraph entity.
    */
   protected function preprocessEmbedCode(array &$variables, ParagraphInterface $paragraph): void {
     $field_embedded_media = ThemeHelper::validateField($paragraph, 'field_embedded_media');
@@ -185,7 +185,7 @@ final class ParagraphHooks {
    * @param array $variables
    *   The paragraph variables array being preprocessed.
    * @param \Drupal\paragraphs\ParagraphInterface $paragraph
-   *   The Views Reference paragraph entity.
+   *   The In This Section paragraph entity.
    */
   protected function preprocessInThisSection(array &$variables, ParagraphInterface $paragraph): void {
     // If no target menu is set, default to "main".
@@ -288,7 +288,7 @@ final class ParagraphHooks {
    * @param array $variables
    *   The paragraph variables array being preprocessed.
    * @param \Drupal\paragraphs\ParagraphInterface $paragraph
-   *   The Views Reference paragraph entity.
+   *   The Image paragraph entity.
    */
   protected function preprocessImage(array &$variables, ParagraphInterface $paragraph): void {
     ParagraphsEntityHelper::processImageCaption($paragraph);
@@ -296,8 +296,8 @@ final class ParagraphHooks {
     $field_aspect_ratio = ThemeHelper::validateField($paragraph, 'field_aspect_ratio');
     $field_erm_image = ThemeHelper::validateField($paragraph, 'field_erm_image');
 
-
-    // Override field_media_image display with aspect ratio-specific responsive image style.
+    // Override field_media_image display with aspect ratio-specific responsive
+    // image style.
     if ($field_aspect_ratio && $field_erm_image) {
       $media = $field_erm_image->entity;
 

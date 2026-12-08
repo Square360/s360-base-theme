@@ -6,19 +6,18 @@ namespace Drupal\s360_base_theme\Hook;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\Core\Render\Markup;
 use Drupal\node\NodeInterface;
 use Drupal\s360_base_theme\NodeEntityHelper;
-use Drupal\s360_base_theme\ThemeHelper;
 
 /**
  * Hook implementations for node preprocessing.
  *
- * This class provides centralized node preprocessing functionality. Each menu
- * should have its own protected preprocessing method.
+ * This class provides centralized node preprocessing functionality. Each node
+ * bundle or view mode can have its own protected preprocessing method.
  *
  * Node-specific methods:
- *  `protected function preprocess[BundleName](&$variables, $node)`.
+ *  `protected function preprocessBundle[BundleName](&$variables, $node)`
+ *  `protected function preprocessViewMode[ViewMode](&$variables, $node)`
  */
 final class NodeHooks {
 
@@ -69,13 +68,13 @@ final class NodeHooks {
   }
 
   /**
-   * Preprocesses page content type variables.
+   * Preprocesses Page node bundle variables.
    *
    * @param array $variables
    *   The node variables array being preprocessed.
    * @param \Drupal\node\NodeInterface $node
    *   The Page node entity.
    */
-  protected function preprocessBundlePage(array &$variables, NodeInterface $node): void {  }
+  protected function preprocessBundlePage(array &$variables, NodeInterface $node): void {}
 
 }
