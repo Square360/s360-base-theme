@@ -240,8 +240,11 @@ final class ThemeHelper {
           $wrap_titles($item['below']);
         }
       }
+
       unset($item);
     };
+
+    $menu['#items'] ??= [];
     $wrap_titles($menu['#items']);
 
     $block = [

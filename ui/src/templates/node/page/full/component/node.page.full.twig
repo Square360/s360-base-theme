@@ -3,6 +3,7 @@
 ] %}
 
 {% set attributes = attributes|default(create_attribute()) %}
+{% set attributes = attributes.setAttribute('data-js', 'node-page') %}
 
 {% extends "@ui-node/node--full.html.twig" %}
 

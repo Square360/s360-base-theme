@@ -8,6 +8,7 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\node\NodeInterface;
 use Drupal\s360_base_theme\NodeEntityHelper;
+use Drupal\s360_base_theme\ThemeHelper;
 
 /**
  * Hook implementations for node preprocessing.
