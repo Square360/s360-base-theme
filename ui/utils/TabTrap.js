@@ -14,18 +14,20 @@ const FOCUSABLE_SELECTORS = [
 
 export class TabTrap {
   /**
-   * @param {string|HTMLElement} container - Selector or element to trap focus within.
+   * @param {string|HTMLElement|Array<string|HTMLElement>} container - Selector(s)
+   *   or element(s) to trap focus within. Multiple containers form one cycle,
+   *   in the order given. A container that is itself focusable is included.
    */
   constructor(container) {
-    this.container = typeof container === 'string'
-      ? document.querySelector(container)
-      : container;
+    this.containers = (Array.isArray(container) ? container : [container])
+      .map(item => (typeof item === 'string' ? document.querySelector(item) : item))
+      .filter(Boolean);
     this.enabled = false;
     this.handleKeydown = this.handleKeydown.bind(this);
   }
 
   enable() {
-    if (!this.container || this.enabled) return;
+    if (!this.containers.length || this.enabled) return;
     this.enabled = true;
     document.addEventListener('keydown', this.handleKeydown);
   }
@@ -42,7 +44,13 @@ export class TabTrap {
    * @returns {HTMLElement[]}
    */
   getFocusable() {
-    return [...this.container.querySelectorAll(FOCUSABLE_SELECTORS.join(','))]
+    const selector = FOCUSABLE_SELECTORS.join(',');
+
+    return this.containers
+      .flatMap(container => [
+        ...(container.matches(selector) ? [container] : []),
+        ...container.querySelectorAll(selector),
+      ])
       .filter(el => el.checkVisibility());
   }
 
@@ -61,7 +69,7 @@ export class TabTrap {
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     const active = document.activeElement;
-    const inside = this.container.contains(active);
+    const inside = this.containers.some(container => container.contains(active));
 
     if (e.shiftKey && (active === first || !inside)) {
       e.preventDefault();
