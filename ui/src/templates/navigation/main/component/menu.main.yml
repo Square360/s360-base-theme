@@ -1,4 +1,19 @@
 menu_name: main
 items:
-  - title: 'Main Menu Link'
+  -
+    title: 'Main Menu Link 1'
+    url:
+      isrouted: true
+    menu_attributes:
+      item:
+        class: 'menu__item--active'
+    below:
+      -
+        title: 'Main Main Sub-Link 1'
+        url: '#'
+      -
+        title: 'Main Main Sub-Link 2'
+        url: '#'
+  -
+    title: 'Main Menu Link 2'
     url: '#'

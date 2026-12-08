@@ -3,7 +3,7 @@
 
   {% if items %}
     {%
-      set menu_classes = [
+      set classes = [
         'menu',
         'menu--' ~ menu_name|clean_class,
         'menu--level-' ~ menu_level,
@@ -13,12 +13,12 @@
     <ul
       {% if menu_level == 0 %}
         {{ attributes
-          .addClass(menu_classes)
+          .addClass(classes)
           .setAttribute('data-js', menu_name ~ '-menu')
           .setAttribute('style', '--item-count: ' ~ (items|length))
         }}
       {% else %}
-        class="{{ menu_classes|join(' ') }}"
+        class="{{ classes|join(' ') }}"
       {% endif %}
     >
 
@@ -39,7 +39,7 @@
         {% set menu_item_type = 'nolink' %}
       {% elseif item.url.isrouted and item.url.routeName == '<button>' %}
         {% set menu_item_type = 'button' %}
-      {% elseif item.url.isrouted and item.below and menu_level == 0 and (menu_name in ['main']) %}
+      {% elseif item.url.isrouted and item.below and menu_level == 0 and (menu_name == 'main') %}
         {% set menu_item_type = 'details_summary' %}
       {% else %}
         {% set menu_item_type = 'link' %}

@@ -1,5 +1,53 @@
 @use "@s360-base-theme/ui-core/site-config";
+@use "@s360-base-theme/ui-core/mq";
 @use "s360-scss-toolkit" as s360;
 
 .menu--main {
+  // **************************************************
+  // LEVEL 0
+
+  &.menu--level-0 {
+    position: relative;
+
+    .menu__item > .menu__details {
+      > .menu__summary {
+        a {
+          pointer-events: none;
+        }
+      }
+    }
+
+    // **************************************************
+    // RESPONSIVE
+
+    @media (width > mq.$mq-main-menu) {
+      .menu__item > .menu__details > .menu__summary a {
+        pointer-events: auto;
+      }
+    }
+  }
+
+  // **************************************************
+  // LEVEL 1
+
+  &.menu--level-1 {
+    // **************************************************
+    // RESPONSIVE
+
+    @media (width > mq.$mq-main-menu) {
+      > .menu__item {
+        // The cloned summary link is only shown to keyboard users.
+        // menu.main.js sets data-input on the top level menu
+        &--clone {
+          display: none;
+
+          .menu--level-0[data-input="keyboard"] & {
+            display: list-item;
+          }
+        }
+      }
+    }
+  }
+
+
 }
