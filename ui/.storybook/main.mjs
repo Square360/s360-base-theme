@@ -17,7 +17,6 @@ export default {
   staticDirs: [
     '../../',
     '../dist/',
-    './fontawesome',
     './images',
   ],
   viteFinal: async (config) => {
