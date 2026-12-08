@@ -12,7 +12,11 @@
     %}
     <ul
       {% if menu_level == 0 %}
-        {{ attributes.addClass(classes).setAttribute('data-js', menu_name ~ '-menu') }}
+        {{ attributes
+          .addClass(classes)
+          .setAttribute('data-js', menu_name ~ '-menu')
+          .setAttribute('style', '--item-count: ' ~ (items|length))
+        }}
       {% else %}
         class="{{ classes|join(' ') }}"
       {% endif %}
