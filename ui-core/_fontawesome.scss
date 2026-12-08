@@ -1,6 +1,6 @@
 @use "sass:map";
 
-@use "./map-collect" as *;
+@use "./map-helpers";
 
 // Classic Families
 $_fa-ff-s: "Font Awesome 7 Soild";
@@ -51,7 +51,7 @@ $_brand-icons: (
   ),
 );
 
-$icon-list: map-collect(
+$icon-list: map-helpers.merge-all(
   $_regular-icons,
   $_brand-icons,
 );

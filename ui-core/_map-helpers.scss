@@ -1,0 +1,79 @@
+@use "sass:map";
+@use "sass:meta";
+
+/// Recursively outputs a nested map as CSS custom properties, joining each
+/// level of keys with `--`. A `DEFAULT` key outputs the parent's own name.
+///
+/// @access private
+///
+/// @param {Map} $map
+///   The (sub)map to output.
+/// @param {String} $parent
+///   The property-name prefix built up from the parent keys.
+///
+@mixin _nested-map-to-css-vars($map, $parent) {
+  @each $prop, $value in $map {
+    @if meta.type-of($value) == 'map' {
+      @include _nested-map-to-css-vars($value, "#{ $parent }--#{ $prop }");
+    }
+    @else if $prop == 'DEFAULT' {
+      --#{ $parent }: #{ $value };
+    }
+    @else {
+      --#{$parent}--#{$prop}: #{ $value };
+    }
+  }
+}
+
+/// Outputs a map as CSS custom properties. Nested maps become properties
+/// named with the keys joined by `--`. Inside a nested map, a `DEFAULT` key
+/// outputs the property named by its parent, with no suffix.
+///
+/// @param {Map} $map
+///   The map to output.
+/// @param {String} $key ['']
+///   Optional top-level key of `$map`. When it exists, only that entry is
+///   output, with the key used as the property-name prefix.
+///
+/// @throw If `DEFAULT` is used at the top level of `$map`, where it has no
+///   parent to name.
+///
+@mixin to-css-vars($map, $key: '') {
+  // If a $key is provided, create a "mini-map" using the $key as the map name
+  // and nest the values inside that. This will create a new map that can be
+  // looped through. Otherwise, just use the $map.
+  @if map.get($map, $key) {
+    $map: ($key: map.get($map, $key));
+  }
+
+  @if map.has-key($map, 'DEFAULT') {
+    @error "to-css-vars: 'DEFAULT' is only valid inside a nested map.";
+  }
+
+  @each $prop, $value in $map {
+    @if meta.type-of($value) == 'map' {
+      @include _nested-map-to-css-vars($value, $prop);
+    }
+    @else {
+      --#{ $prop }: #{ $value };
+    }
+  }
+}
+
+/// Merges any number of maps into one. When keys collide, later maps win.
+///
+/// @param {Map} $maps...
+///   The maps to merge, in order of increasing precedence.
+///
+/// @return {Map}
+///   A single map containing the entries of all the given maps.
+///
+@function merge-all($maps...) {
+  $collection: ();
+
+  @each $map in $maps {
+    $collection: map.merge($collection, $map);
+  }
+
+  @return $collection;
+}
