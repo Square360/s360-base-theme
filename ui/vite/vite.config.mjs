@@ -18,7 +18,7 @@ const baseUiRoot = path.resolve(__dirname, '..');
  * @param {string[]} [files] Optional source files already found by a glob.
  * @returns {Record<string, string>} Entry names mapped to absolute source paths.
  */
-function getEntries(uiRoot, files = globSync(path.resolve(uiRoot, 'src/**/!(_*|*.stories|*.component|*.min|*.test).js'), { absolute: true })) {
+function getEntries(uiRoot, files = globSync(path.resolve(uiRoot, 'src/**/!(_*|*.stories|*.controls|*.component|*.min|*.test).js'), { absolute: true })) {
   const entries = {};
 
   for (const file of files) {
@@ -345,7 +345,6 @@ export function createViteConfig({
         output: {
           entryFileNames: '[name].js',
           chunkFileNames: '[name].js',
-          // codeSplitting: Object.keys(entries).length !== 1,
           assetFileNames: (assetInfo) => {
             const n = assetInfo.name || '';
             if (/\.(gif|png|jpe?g|svg)$/i.test(n)) return 'images/[name][extname]';

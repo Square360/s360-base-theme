@@ -4,8 +4,7 @@
   {{/each}}
 ] %}
 {% set attributes = create_attribute() %}
-{% set attributes = attributes.setAttribute('class', classes) %}
 
-<div\{{ attributes }}>
+<div\{{ attributes.setAttribute('class', classes) }}>
 
 </div>

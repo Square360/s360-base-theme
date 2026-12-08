@@ -4,6 +4,7 @@
   {{/each}}
 ] %}
 {% set attributes = attributes|default(create_attribute()) %}
+{% set attributes = attributes.setAttribute('data-js', '{{entityType}}-{{componentName}}') %}
 
 {% extends "{{ drupalTwigTemplate }}" %}
 
