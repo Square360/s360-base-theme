@@ -48,7 +48,7 @@ final class FileEntityHelper {
 
       // No file found!
       if (!$file) {
-        ThemeHelper::getLogger()->error('Error loading file (fid: @fid)', ['@fid' => $fid]);
+        ThemeHelper::getLogger()->warning('File not found (fid: @fid)', ['@fid' => $fid]);
 
         return NULL;
       }

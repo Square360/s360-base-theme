@@ -35,7 +35,7 @@ final class MediaEntityHelper {
 
       // No media found!
       if (!$media) {
-        ThemeHelper::getLogger()->error('Error loading media (mid: @mid)', ['@mid' => $mid]);
+        ThemeHelper::getLogger()->warning('Media not found (mid: @mid)', ['@mid' => $mid]);
         return NULL;
       }
     }
@@ -174,7 +174,7 @@ final class MediaEntityHelper {
 
     return [
       'url' => Url::fromUri($uri),
-      'icon' => 'fa-circle-play',
+      'icon' => 'circle-play',
     ];
   }
 

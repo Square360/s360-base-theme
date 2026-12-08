@@ -21,12 +21,14 @@ final class BookEntityHelper {
    *   Any node in the book.
    * @param int $depth
    *   How many levels of links to include below the root; 1 is the top level.
+   * @param bool $include_parent
+   *   Whether to add the book's parent page as the first link.
    *
    * @return array|null
    *   An array with the 'menu' render array (links in #items) and its 'cache'
    *   metadata, or NULL when the node is not in a book or there are no links.
    */
-  public static function getBookMenu(NodeInterface|BookInterface $node, int $depth = 1): ?array {
+  public static function getBookMenu(NodeInterface|BookInterface $node, int $depth = 1, bool $include_parent = FALSE): ?array {
     if (!static::isInBook($node)) {
       return NULL;
     }
@@ -76,6 +78,26 @@ final class BookEntityHelper {
       ->getStorage('node')
       ->loadMultiple($collect_nids($menu['#items']));
 
+    static::addBookTitleOverrides($menu['#items'], $nodes, $cache);
+
+    if ($include_parent && ($parent = static::getBookParent($node, $cache))) {
+      // Keyed by node ID, like the other links.
+      $menu['#items'] = [
+        $parent['entity']->id() => [
+          'title' => $parent['title'],
+          'title_override' => $parent['title_override'],
+          'url' => $parent['url'],
+          'attributes' => new Attribute([
+            'class' => 'menu__item--parent'
+          ]),
+          'below' => [],
+          'in_active_trail' => FALSE,
+          'is_expanded' => FALSE,
+          'is_collapsed' => FALSE,
+        ],
+      ] + $menu['#items'];
+    }
+
     return [
       'menu' => $menu,
       'cache' => $cache,
@@ -117,26 +139,15 @@ final class BookEntityHelper {
       return NULL;
     }
 
+    $title_override = static::getBookTitleOverride($parent);
+
     return [
+      'entity' => $parent,
       'title' => $parent->label(),
+      'title_override' => $title_override,
       'url' => NodeEntityHelper::getNodeUrl($parent),
       'cache' => $parent_cache,
     ];
-  }
-
-  /**
-   * Builds the book menu block.
-   *
-   * @param array $book_menu
-   *   The result of ::getBookMenu().
-   * @param array $book_parent
-   *   The result of ::getBookParent().
-   *
-   * @return array
-   *   A system menu block render array, using the menu__book theme hook.
-   */
-  public static function buildBookMenu(array $book_menu, array $book_parent): array {
-    return static::buildMenuBlock('book', $book_menu, $book_parent);
   }
 
   /**
@@ -172,74 +183,46 @@ final class BookEntityHelper {
   }
 
   /**
-   * Builds a book menu wrapped in a system menu block, so it gets its <nav>.
+   * Reads a node's book title override.
    *
-   * @param string $variant
-   *   The menu variant: 'book' or 'microsite'. Sets the theme hook, menu name
-   *   and block id.
-   * @param array $book_menu
-   *   The result of ::getBookMenu().
-   * @param array $book_parent
-   *   The result of ::getBookParent().
+   * @param \Drupal\node\NodeInterface $node
+   *   The node.
    *
-   * @return array
-   *   The block render array, with the cache metadata of the menu and parent.
+   * @return string|null
+   *   The override, or NULL when the field is missing or empty.
    */
-  private static function buildMenuBlock(string $variant, array $book_menu, array $book_parent): array {
-    $parent_title = $book_parent['title_override'] ?? $book_parent['title'];
+  private static function getBookTitleOverride(NodeInterface $node): ?string {
+    $field = ThemeHelper::validateField($node, 'field_book_title_override');
 
-    $menu = $book_menu['menu'];
-    $menu['#theme'] = "menu__{$variant}";
-    $menu['#menu_name'] = $variant;
-    $menu['#items'] = array_merge([
-      [
-        'title' => $parent_title,
-        'url' => $book_parent['url'],
-        'attributes' => new Attribute(['class' => 'menu__item--parent']),
-      ],
-    ], $menu['#items']);
+    return $field ? ($field->getString() ?: NULL) : NULL;
+  }
 
-    // Recursively wraps each link title, nested ones included, in a span. The
-    // override title is shown in place of the node title when set.
-    $wrap_titles = static function (array &$items) use (&$wrap_titles): void {
-      foreach ($items as &$item) {
-        if (isset($item['title'])) {
-          $item['title'] = [
-            '#type' => 'html_tag',
-            '#tag' => 'span',
-            '#value' => $item['title_override'] ?? $item['title'],
-          ];
-        }
+  /**
+   * Recursively sets each menu link's 'title_override' from its node.
+   *
+   * Adds each node to the cache, so editing the override invalidates the menu.
+   *
+   * @param array $items
+   *   The menu items, keyed by node ID, passed by reference.
+   * @param \Drupal\node\NodeInterface[] $nodes
+   *   The loaded nodes, keyed by node ID.
+   * @param \Drupal\Core\Cache\CacheableMetadata $cache
+   *   Receives the cache metadata of the nodes.
+   */
+  private static function addBookTitleOverrides(array &$items, array $nodes, CacheableMetadata $cache): void {
+    foreach ($items as $nid => &$item) {
+      $item['title_override'] = NULL;
 
-        if (!empty($item['below'])) {
-          $wrap_titles($item['below']);
-        }
+      if (isset($nodes[$nid])) {
+        $cache->addCacheableDependency($nodes[$nid]);
+        $item['title_override'] = static::getBookTitleOverride($nodes[$nid]);
       }
-      unset($item);
-    };
-    $wrap_titles($menu['#items']);
 
-    $block = [
-      '#theme' => 'block',
-      '#base_plugin_id' => 'system_menu_block',
-      '#plugin_id' => "system_menu_block:{$variant}",
-      '#derivative_plugin_id' => $variant,
-      '#id' => $variant,
-      '#configuration' => [
-        'id' => $variant,
-        'label' => "{$parent_title} Menu",
-        'label_display' => FALSE,
-        'provider' => 'system',
-      ],
-      'content' => $menu,
-    ];
-
-    (new CacheableMetadata())
-      ->merge($book_menu['cache'])
-      ->merge($book_parent['cache'])
-      ->applyTo($block);
-
-    return $block;
+      if (!empty($item['below'])) {
+        static::addBookTitleOverrides($item['below'], $nodes, $cache);
+      }
+    }
+    unset($item);
   }
 
 }

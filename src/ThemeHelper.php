@@ -203,4 +203,69 @@ final class ThemeHelper {
     return $field_item;
   }
 
+  /**
+   * Builds a menu wrapped in a system menu block, so it gets its <nav>.
+   *
+   * Each link title, nested ones included, is wrapped in a span, using
+   * 'title_override' in place of the title when an item has one.
+   *
+   * @param array $menu
+   *   A menu render array with its links in #items.
+   * @param string $variant
+   *   The menu variant, e.g. 'secondary'. Sets the theme hook (menu__VARIANT),
+   *   menu name and block id.
+   * @param \Drupal\Core\Cache\CacheableMetadata|null $cache
+   *   Extra cache metadata to merge with the menu's own.
+   *
+   * @return array
+   *   The block render array.
+   */
+  public static function buildMenuBlock(array $menu, string $variant, ?CacheableMetadata $cache = NULL): array {
+    $menu['#theme'] = "menu__{$variant}";
+    $menu['#menu_name'] = $variant;
+
+    $wrap_titles = static function (array &$items) use (&$wrap_titles): void {
+      foreach ($items as &$item) {
+        if (isset($item['title'])) {
+          $item['title'] = [
+            '#type' => 'html_tag',
+            '#tag' => 'span',
+            '#value' => $item['title_override'] ?? $item['title'],
+          ];
+        }
+
+        if (!empty($item['below'])) {
+          $wrap_titles($item['below']);
+        }
+      }
+      unset($item);
+    };
+    $wrap_titles($menu['#items']);
+
+    $block = [
+      '#theme' => 'block',
+      '#base_plugin_id' => 'system_menu_block',
+      '#plugin_id' => "system_menu_block:{$variant}",
+      '#derivative_plugin_id' => $variant,
+      '#id' => $variant,
+      '#configuration' => [
+        'id' => $variant,
+        'label' => ucfirst($variant) . ' Menu',
+        'label_display' => FALSE,
+        'provider' => 'system',
+      ],
+      'content' => $menu,
+    ];
+
+    $metadata = CacheableMetadata::createFromRenderArray($menu);
+
+    if ($cache) {
+      $metadata->merge($cache);
+    }
+
+    $metadata->applyTo($block);
+
+    return $block;
+  }
+
 }
