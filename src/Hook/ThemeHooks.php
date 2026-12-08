@@ -135,7 +135,6 @@ final class ThemeHooks {
     $critical_css_files = [
       'base/base.css',
       'block/branding-block/block.branding-block.css',
-      'block/menu-block/main/block.menu-block.main.css',
       'site-layout/site-header/site-header.css',
       'site-layout/site-main/site-main.css',
     ];
