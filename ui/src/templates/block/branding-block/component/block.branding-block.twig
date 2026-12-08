@@ -1,11 +1,10 @@
-{% set classes = [
+{% set block_classes = [
   'branding-block',
 ] %}
 {% set attributes = attributes|default(create_attribute()) %}
-{% set attributes = attributes.setAttribute('class', classes) %}
 {% set attributes = attributes.setAttribute('data-js', 'branding-block') %}
 
-<div{{ attributes }}>
+<div{{ attributes.addClass(block_classes) }}>
   <a
     href="{{ branding_block_path }}"
     title="{{ 'Home'|t }}"

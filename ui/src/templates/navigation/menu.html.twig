@@ -3,7 +3,7 @@
 
   {% if items %}
     {%
-      set classes = [
+      set menu_classes = [
         'menu',
         'menu--' ~ menu_name|clean_class,
         'menu--level-' ~ menu_level,
@@ -13,12 +13,12 @@
     <ul
       {% if menu_level == 0 %}
         {{ attributes
-          .addClass(classes)
+          .addClass(menu_classes)
           .setAttribute('data-js', menu_name ~ '-menu')
           .setAttribute('style', '--item-count: ' ~ (items|length))
         }}
       {% else %}
-        class="{{ classes|join(' ') }}"
+        class="{{ menu_classes|join(' ') }}"
       {% endif %}
     >
 
