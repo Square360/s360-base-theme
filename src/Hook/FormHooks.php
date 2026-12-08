@@ -15,6 +15,11 @@ use Drupal\s360_base_theme\ThemeHelper;
  *
  * This class provides centralized preprocessing for forms, webforms, form
  * elements, and form input types.
+ *
+ * Webform-specific methods:
+ * @code
+ * protected function preprocessWebform[WebformId](array &$variables)
+ * @endcode
  */
 final class FormHooks {
 

@@ -16,8 +16,16 @@ use Drupal\s360_base_theme\NodeEntityHelper;
  * bundle or view mode can have its own protected preprocessing method.
  *
  * Node-specific methods:
- *  `protected function preprocessBundle[BundleName](&$variables, $node)`
- *  `protected function preprocessViewMode[ViewMode](&$variables, $node)`
+ * @code
+ * protected function preprocessBundle[BundleName](
+ *  array &$variables,
+ *  NodeInterface $node
+ * )
+ * protected function preprocessViewMode[ViewMode](
+ *  array &$variables,
+ *  NodeInterface $node
+ * )
+ * @endcode
  */
 final class NodeHooks {
 

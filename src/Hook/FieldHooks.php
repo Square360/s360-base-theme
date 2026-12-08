@@ -17,8 +17,10 @@ use Drupal\s360_base_theme\ThemeHelper;
  * flexible theming:
  *
  * Field-specific methods:
- *  `protected function preprocessField[FieldName](&$variables)`
- *  `protected function preprocessType[FieldType](&$variables)`
+ * @code
+ * protected function preprocessField[FieldName](array &$variables)
+ * protected function preprocessType[FieldType](array &$variables)
+ * @endcode
  */
 final class FieldHooks {
 

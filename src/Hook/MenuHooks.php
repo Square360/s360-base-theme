@@ -15,7 +15,9 @@ use Drupal\s360_base_theme\ThemeHelper;
  * should have its own protected preprocessing method.
  *
  * Menu-specific methods:
- *  `protected function preprocess[MenuName]Menu(&$variables)`
+ * @code
+ * protected function preprocess[MenuName]Menu(array &$variables)
+ * @endcode
  */
 final class MenuHooks {
 

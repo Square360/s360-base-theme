@@ -26,7 +26,12 @@ use Drupal\s360_base_theme\ThemeHelper;
  * paragraph type should have its own protected preprocessing method.
  *
  * Paragraphs-specific methods:
- *  `protected function preprocess[BundleName](&$variables, $paragraph)`.
+ * @code
+ * protected function preprocess[BundleName](
+ *  array &$variables,
+ *  ParagraphInterface $paragraph
+ * )
+ * @endcode
  */
 final class ParagraphHooks {
 

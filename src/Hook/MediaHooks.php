@@ -16,7 +16,12 @@ use Drupal\s360_base_theme\ThemeHelper;
  * bundle type should have its own protected preprocessing method.
  *
  * Media-specific methods:
- *  `protected function preprocess[BundleName](&$variables, Media $media)`
+ * @code
+ * protected function preprocess[BundleName](
+ *  array &$variables,
+ *  MediaInterface $media
+ * )
+ * @endcode
  */
 final class MediaHooks {
 

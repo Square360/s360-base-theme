@@ -10,6 +10,21 @@ use Drupal\s360_base_theme\ThemeHelper;
 
 /**
  * Hook implementations for views preprocessing.
+ *
+ * This class provides centralized views preprocessing functionality. Each view
+ * or view display can have its own protected preprocessing method.
+ *
+ * View-specific methods:
+ * @code
+ * protected function preprocessView[ViewId](
+ *  array &$variables,
+ *  ViewExecutable $view
+ * )
+ * protected function preprocessView[ViewId][DisplayId](
+ *  array &$variables,
+ *  ViewExecutable $view
+ * )
+ * @endcode
  */
 final class ViewsHooks {
 

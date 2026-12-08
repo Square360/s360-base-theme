@@ -15,7 +15,9 @@ use Drupal\s360_base_theme\ThemeHelper;
  * plugin type should have its own protected preprocessing method.
  *
  * Block-specific methods:
- *  `protected function preprocess[PluginId](&$variables)`
+ * @code
+ * protected function preprocess[PluginId](array &$variables)
+ * @endcode
  */
 final class BlockHooks {
 
