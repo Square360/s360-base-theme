@@ -3,38 +3,25 @@
 @use "s360-scss-toolkit" as s360;
 
 .status-message {
-  border: 4px solid var(--status-message--border-color, currentColor);
+  border: 4px solid var(--status-message--border-color);
   padding: site-config.$scale-0;
 
   &[aria-label="status"] {
-    --status-message--border-color: var(
-      --status-message--color--success,
-      #{colors.$status-message}
-    );
+    --status-message--border-color: #eeeeee;
   }
 
   &[aria-label="warning"] {
-    --status-message--border-color: var(
-      --status-message--color--warning,
-      #{colors.$warning-message}
-    );
+    --status-message--border-color: #ffbe2e;
   }
 
   &[aria-label="error"] {
-    --status-message--border-color: var(
-      --status-message--color--error,
-      #{colors.$error-message}
-    );
-    background-color: var(--status-message--border-color);
+    background-color: #a6192e;
     border: none;
-    color: colors.$black;
+    color: colors.$white;
   }
 
   &[aria-label="info"] {
-    --status-message--border-color: var(
-      --status-message--color--info,
-      #{colors.$info-message}
-    );
+    --status-message--border-color: #00bde3;
   }
 
   &__list {
