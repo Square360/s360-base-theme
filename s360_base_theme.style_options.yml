@@ -27,6 +27,13 @@ options:
         label: 'Large'
         class: 'layout--margin-bottom-lg'
 
+  layout_equal_column_height_options:
+    plugin: checkbox
+    label: Equal Column Heights
+    default: false
+    description: ""
+    class: 'layout--equal-column-heights'
+
   layout_region_component_gap_options:
     plugin: css_class
     label: 'Component Gap'
@@ -75,6 +82,17 @@ options:
     default: false
     class: 'no-animation'
 
+  layout_width_options:
+    plugin: css_class
+    label: Width
+    default: normal
+    options:
+      'normal':
+        label: 'Normal'
+      'edge-to-edge':
+        label: 'Edge to Edge'
+        class: 'layout--width-edge-to-edge'
+
   # ##################################################
   # One Column Specific Options
 
@@ -87,10 +105,10 @@ options:
         label: 'Normal'
       'edge-to-edge':
         label: 'Edge to Edge'
-        class: 'layout--edge-to-edge'
+        class: 'layout--width-edge-to-edge'
       'inset':
         label: 'Inset'
-        class: 'layout--inset'
+        class: 'layout--width-inset'
 
   # ##################################################
   # Two Column Specific Options
@@ -187,6 +205,8 @@ contexts:
           layout: true
         layout_margin_bottom_options:
           layout: true
+        layout_width_options:
+          layout: true
         layout_region_component_gap_options:
           layout: false
           regions: true
@@ -197,6 +217,8 @@ contexts:
           layout: true
         layout_one_column_width_options:
           layout: true
+        layout_width_options:
+          layout: false
 
     layout_custom_two_column:
       options:
