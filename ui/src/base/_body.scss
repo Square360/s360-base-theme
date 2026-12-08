@@ -1,5 +1,4 @@
 @use "@s360-base-theme/ui-core/site-config";
-@use "@s360-base-theme/ui-core/colors";
 @use "@s360-base-theme/ui-core/content-containers";
 @use "@s360-base-theme/ui-core/typography";
 @use "s360-scss-toolkit" as s360;
@@ -7,7 +6,7 @@
 body {
   @extend %content-container-live;
 
-  color: colors.$black;
+  color: var(--text-color);
   font-family: '';
   line-height: site-config.$line-height-compact;
   width: 100%;

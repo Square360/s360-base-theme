@@ -80,3 +80,7 @@
   --animate-underline--bg-size--width--active: 100%;
   @include _animate-underline(right);
 }
+
+%animate-underline--active {
+  --animate-underline--bg-size--width: var(--animate-underline--bg-size--width--active);
+}
