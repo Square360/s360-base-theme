@@ -8,7 +8,7 @@ Drupal.behaviors.sectionMenu = {
 
     const MQ_1024 = window.matchMedia('(min-width: 1024px)');
 
-    const SECTION_MENUS = document.querySelectorAll('[data-js="in-this-section"]');
+    const SECTION_MENUS = document.querySelectorAll('[data-js="paragraph-in-this-section"]');
     if (!SECTION_MENUS) return;
 
     // **************************************************

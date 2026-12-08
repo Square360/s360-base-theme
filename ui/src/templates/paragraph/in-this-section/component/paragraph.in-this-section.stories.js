@@ -9,7 +9,7 @@ import { setPublishedStatus } from '.storybook/utils';
  * Storybook Definition.
  */
 export default {
-  title: 'Components/In This Section',
+  title: 'Layout Components/In This Section',
   args: {
     paragraph_is_published: true,
   },

@@ -15,7 +15,9 @@ use Drupal\Core\Render\Markup;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\media\MediaInterface;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
+use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
+use Drupal\s360_base_theme\BookEntityHelper;
 use Drupal\s360_base_theme\ParagraphsEntityHelper;
 use Drupal\s360_base_theme\ThemeHelper;
 
@@ -103,7 +105,7 @@ final class ParagraphHooks {
 
       $variables['curated_node'] = [
         '#type' => 'inline_template',
-        '#template' => '{% trans %}Node was deleted and cannot be displayed. {% endtrans %}',
+        '#template' => '{% trans %}Node was deleted and cannot be displayed.{% endtrans %}',
       ];
 
       return;
@@ -195,14 +197,37 @@ final class ParagraphHooks {
   protected function preprocessInThisSection(array &$variables, ParagraphInterface $paragraph): void {
     // If no target menu is set, default to "main".
     $field_target_menu = ThemeHelper::validateField($paragraph, 'field_target_menu');
-    $field_target_menu = $field_target_menu->getString() ?: 'main';
+    $field_target_menu = $field_target_menu?->getString() ?: 'main';
 
-    $menu_for_current_node = [];
+    if ($field_target_menu === 'book') {
+      $parent_node = $paragraph->getParentEntity();
 
-    if ($field_target_menu === 'main') {
+      if (!$parent_node instanceof NodeInterface) {
+        return;
+      }
+
+      $book_menu = BookEntityHelper::getBookMenu($parent_node);
+
+      // The page is not in a book, or the book has no links.
+      if (!$book_menu) {
+        return;
+      }
+
+      $menu = $book_menu['menu'];
+      $extra_cache = $book_menu['cache'];
+    }
+    else {
+      $parent_entity = $paragraph->getParentEntity();
+
+      if (!$parent_entity instanceof NodeInterface) {
+        return;
+      }
+
+      $menu_for_current_node = [];
+
       $menu_link_content_query = $this->entityTypeManager->getStorage('menu_link_content')->getQuery()
-        ->condition('link.uri', 'entity:node/' . $paragraph->getParentEntity()->id())
-        ->condition('menu_name', $field_target_menu, 'IN')
+        ->condition('link.uri', 'entity:node/' . $parent_entity->id())
+        ->condition('menu_name', $field_target_menu)
         ->sort('id', 'ASC')
         ->accessCheck(TRUE)
         ->range(0, 1);
@@ -223,55 +248,46 @@ final class ParagraphHooks {
           'parent' => $menu_link->getParentId(),
         ];
       }
-    }
 
-    $parameters = new MenuTreeParameters();
-    $parameters->setMinDepth(1);
-    $parameters->setMaxDepth(1);
-    $parameters->setRoot($menu_for_current_node['id']);
-
-    $menu_links = $this->menuLinkTree->load($menu_for_current_node['menu_name'], $parameters);
-
-    $parent_menu_title = $menu_for_current_node['title'];
-    $parent_menu_link = '';
-
-    // No menu links with current root, try the parent.
-    if (!$menu_links) {
-      // No parent from the current node, do nothing.
-      if (empty($menu_for_current_node['parent'])) {
+      // The page is not in the menu, so there is nothing to show.
+      if (empty($menu_for_current_node['id'])) {
         return;
       }
 
-      $parent_menu_uuid = explode(':', $menu_for_current_node['parent'])[1];
-
-      /** @var \Drupal\menu_link_content\Entity\MenuLinkContent[] $parent_menu_link_content */
-      $parent_menu_link_content = $this->entityTypeManager->getStorage('menu_link_content')->loadByProperties(['uuid' => $parent_menu_uuid]);
-      $parent_menu_link_content = reset($parent_menu_link_content);
-
-      $parent_menu_title = $parent_menu_link_content->getTitle();
-      $parent_menu_link = $parent_menu_link_content->getUrlObject()->toString();
-
-      $parameters->excludeRoot();
-      $parameters->setRoot($menu_for_current_node['parent']);
+      $parameters = new MenuTreeParameters();
+      $parameters->setMinDepth(1);
+      $parameters->setMaxDepth(1);
+      $parameters->setRoot($menu_for_current_node['id']);
 
       $menu_links = $this->menuLinkTree->load($menu_for_current_node['menu_name'], $parameters);
+
+      // No children below the current page, so show its siblings instead.
+      if (!$menu_links) {
+        // A top-level page has no parent to take siblings from.
+        if (empty($menu_for_current_node['parent'])) {
+          return;
+        }
+
+        $parameters->excludeRoot();
+        $parameters->setRoot($menu_for_current_node['parent']);
+
+        $menu_links = $this->menuLinkTree->load($menu_for_current_node['menu_name'], $parameters);
+      }
+
+      $manipulators = [
+        ['callable' => 'menu.default_tree_manipulators:checkAccess'],
+        ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+      ];
+
+      $menu_links = $this->menuLinkTree->transform($menu_links, $manipulators);
+      $menu = $this->menuLinkTree->build($menu_links);
+
+      $menu['#cache']['contexts'][] = 'url.path';
+      $menu['#cache']['tags'][] = 'config:system.menu.' . $menu_for_current_node['menu_name'];
+      $extra_cache = NULL;
     }
 
-    $manipulators = [
-      ['callable' => 'menu.default_tree_manipulators:checkAccess'],
-      ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
-    ];
-
-    $menu_links = $this->menuLinkTree->transform($menu_links, $manipulators);
-    $build = $this->menuLinkTree->build($menu_links);
-
-    $build['#cache']['contexts'][] = 'url.path';
-    $build['#menu_name'] = 'in-this-section-menu';
-    $build['#theme'] = 'menu__in-this-section_menu';
-
-    $variables['menu'] = $build;
-    $variables['parent_label'] = $parent_menu_title;
-    $variables['parent_label_link'] = $parent_menu_link;
+    $variables['menu'] = ThemeHelper::buildMenuBlock($menu, 'in-this-section', $extra_cache);
   }
 
   /**

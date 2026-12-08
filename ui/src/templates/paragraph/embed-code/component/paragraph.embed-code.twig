@@ -4,7 +4,7 @@
 ] %}
 {% set attributes = attributes|default(create_attribute()) %}
 {% set attributes = attributes.setAttribute('class', classes) %}
-{% set attributes = attributes.setAttribute('data-js', 'embed-code') %}
+{% set attributes = attributes.setAttribute('data-js', 'paragraph-embed-code') %}
 
 {% extends "@ui-paragraph/paragraph.html.twig" %}
 
