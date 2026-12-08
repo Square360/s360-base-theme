@@ -1,0 +1,18 @@
+@use "../colors";
+
+$white: (
+  "text-color": colors.$black,
+  "bg-color": colors.$white,
+
+  "heading": (
+    "color": var(--text-color),
+  ),
+
+  "a": (
+    "color": colors.$black,
+  ),
+
+  "p": (
+    "color": var(--text-color),
+  ),
+);

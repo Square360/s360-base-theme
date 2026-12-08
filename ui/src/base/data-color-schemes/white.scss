@@ -1,0 +1,8 @@
+@use "@s360-base-theme/ui-core/color-schemes";
+@use "@s360-base-theme/ui-core/map-helpers";
+
+[data-color-scheme="white"] {
+  @include map-helpers.to-css-vars(color-schemes.$white);
+
+  color: var(--text-color);
+}
