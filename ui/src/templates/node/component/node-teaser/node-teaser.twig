@@ -1,5 +1,5 @@
 {% set node_teaser_tag = node_teaser_tag|default('article') %}
-{% set node_teaser_has_content = node_teaser_has_content|default('true') %}
+{% set node_teaser_has_content = node_teaser_has_content ?? true %}
 
 {% set node_teaser_classes = node_teaser_classes|default([])|merge([
   'node-teaser',
@@ -23,7 +23,7 @@
       {% endblock %}
     </header>
 
-    {% if node_teaser_has_content == 'true' %}
+    {% if node_teaser_has_content %}
       <div class="node-teaser__content">
         {% block node_teaser_content %}
           {{ node_teaser_content }}
