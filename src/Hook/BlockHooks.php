@@ -60,10 +60,6 @@ final class BlockHooks {
 
     $variables['attributes']['data-js'] = $block_menu;
     $variables['attributes']['class'][] = $block_menu;
-
-    if ($menu_id === 'main') {
-      $variables['attributes']['style'][] = 'opacity: 0;';
-    }
   }
 
 }
