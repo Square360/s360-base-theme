@@ -34,7 +34,7 @@ Drupal.behaviors.view = {
       });
 
       // **************************************************
-      // MEDIA QUERIES
+      // RESPONSIVE
 
       MQ_768.onchange = (e) => {
         mq768OnChange(e);
