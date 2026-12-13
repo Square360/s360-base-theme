@@ -1,10 +1,20 @@
 @use "@s360-base-theme/ui-core/site-config";
 @use "@s360-base-theme/ui-core/animators";
+@use "@s360-base-theme/ui-core/content-containers";
 @use "s360-scss-toolkit" as s360;
 
 .layout {
   container-name: layout;
   container-type: inline-size;
+
+  &[data-color-scheme] {
+    background-color: var(--bg-color);
+    padding-block: site-config.$scale-0;
+
+    > .layout__content {
+      padding-inline: site-config.$scale-0;
+    }
+  }
 
   &:not(.layout--one-column) {
     > .layout__content > .layout__regions {
@@ -28,15 +38,15 @@
     flex-direction: column;
 
     &--gap-sm {
-      row-gap: site-config.$scale-2;
+      row-gap: site-config.$scale-1;
     }
 
     &--gap-md {
-      row-gap: site-config.$scale-4;
+      row-gap: site-config.$scale-2;
     }
 
     &--gap-lg {
-      row-gap: site-config.$scale-6;
+      row-gap: site-config.$scale-3;
     }
   }
 
@@ -55,7 +65,50 @@
     margin-bottom: site-config.$scale-6;
   }
 
-  &:last-child {
-    margin-bottom: 0;
+  // **************************************************
+  // WIDTH: EDGE TO EDGE
+
+  &.layout--width-edge-to-edge {
+    @extend %content-container-bleed;
+
+    > .layout__content {
+      @extend %content-container-live;
+    }
+  }
+
+  // **************************************************
+  // WIDTH: INSET
+
+  @container (width > 896px) {
+    &[class*="width-inset"] {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+
+      &.layout--width-inset-1 {
+        > .layout__content {
+          grid-column: 2 / -2;
+        }
+      }
+    }
+  }
+
+  // **************************************************
+  // EQUAL COLUMN HEIGHTS
+
+  &.layout--equal-column-heights {
+    > .layout__content > .layout__regions > .layout__region {
+      --img--height: 100%;
+      --img--object-fit: cover;
+
+      align-content: stretch;
+
+      > * {
+        height: 100%;
+
+        > * {
+          height: 100%;
+        }
+      }
+    }
   }
 }

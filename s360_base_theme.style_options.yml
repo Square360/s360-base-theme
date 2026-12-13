@@ -27,11 +27,10 @@ options:
         label: 'Large'
         class: 'layout--margin-bottom-lg'
 
-  layout_equal_column_height_options:
+  layout_equal_column_heights:
     plugin: checkbox
     label: Equal Column Heights
     default: false
-    description: ""
     class: 'layout--equal-column-heights'
 
   layout_region_component_gap_options:
@@ -52,7 +51,7 @@ options:
         label: 'Large'
         class: 'layout__region--gap-lg'
 
-  layout_region_sticky_column_options:
+  layout_region_sticky_column:
     plugin: checkbox
     label: 'Sticky Column'
     default: false
@@ -76,11 +75,10 @@ options:
         label: 'Stretch'
         class: 'layout--align-stretch'
 
-  layout_no_animation_options:
-    plugin: checkbox
+  layout_no_animation:
+    plugin: data_attribute
     label: 'No animation'
     default: false
-    class: 'no-animation'
 
   layout_width_options:
     plugin: css_class
@@ -89,26 +87,12 @@ options:
     options:
       'normal':
         label: 'Normal'
+      'inset-1':
+        label: 'Inset 1 Column'
+        class: 'layout--width-inset-1'
       'edge-to-edge':
         label: 'Edge to Edge'
         class: 'layout--width-edge-to-edge'
-
-  # ##################################################
-  # One Column Specific Options
-
-  layout_one_column_width_options:
-    plugin: css_class
-    label: Width
-    default: 'normal'
-    options:
-      'normal':
-        label: 'Normal'
-      'edge-to-edge':
-        label: 'Edge to Edge'
-        class: 'layout--width-edge-to-edge'
-      'inset':
-        label: 'Inset'
-        class: 'layout--width-inset'
 
   # ##################################################
   # Two Column Specific Options
@@ -201,11 +185,13 @@ contexts:
   layout:
     _defaults:
       options:
-        layout_no_animation_options:
+        layout_no_animation:
           layout: true
         layout_margin_bottom_options:
           layout: true
         layout_width_options:
+          layout: true
+        layout_vertical_align_options:
           layout: true
         layout_region_component_gap_options:
           layout: false
@@ -226,27 +212,27 @@ contexts:
           layout: true
         layout_two_column_mobile_order_options:
           layout: true
-        layout_region_sticky_column_options:
+        layout_region_sticky_column:
           layout: false
           regions: true
-        layout_vertical_align_options:
-          layout: true
 
     layout_custom_three_column:
       options:
         layout_three_column_column_ratio_options:
           layout: true
-        layout_vertical_align_options:
-          layout: true
+        layout_region_sticky_column:
+          layout: false
+          regions: true
 
     layout_custom_four_column:
       options:
         layout_vertical_align_options:
           layout: true
+        layout_region_sticky_column:
+          layout: false
+          regions: true
 
     layout_custom_flex:
       options:
         layout_flex_horizontal_align_options:
-          layout: true
-        layout_vertical_align_options:
           layout: true
