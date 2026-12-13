@@ -1,34 +1,33 @@
 import './paragraph.in-this-section.scss';
 
-Drupal.behaviors.sectionMenu = {
-  attach(context) {
-    if (context !== document) {
-      return;
-    }
+import { Collapsible } from 'utils/Collapsible';
 
+Drupal.behaviors.paragraphInThisSection = {
+  attach(context) {
     const MQ_1024 = window.matchMedia('(min-width: 1024px)');
 
-    const SECTION_MENUS = document.querySelectorAll('[data-js="paragraph-in-this-section"]');
-    if (!SECTION_MENUS) return;
+    const IN_THIS_SECTION = once('in-this-section', '[data-js="paragraph-in-this-section"]', context);
+    if (!IN_THIS_SECTION.length) return;
+
+    IN_THIS_SECTION.forEach(details => {
+      new Collapsible(details, '.in-this-section__summary', '.in-this-section__content');
+    });
 
     // **************************************************
-    // MEDIA QUERIES
-
-    MQ_1024.onchange = (e) => {
-      mq1024OnChange(e);
-    }
+    // RESPONSIVE
 
     function mq1024OnChange(e) {
-      SECTION_MENUS.forEach(sectionMenu => {
-        sectionMenu.removeAttribute('open');
+      IN_THIS_SECTION.forEach(InThisSection => {
+        InThisSection.removeAttribute('open');
 
         // Desktop
         if (e.matches) {
-          sectionMenu.setAttribute('open', true);
+          InThisSection.setAttribute('open', true);
         }
       });
     }
 
+    MQ_1024.addEventListener('change', mq1024OnChange);
     mq1024OnChange(MQ_1024);
-  }
-}
+  },
+};
