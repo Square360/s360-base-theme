@@ -1,6 +1,7 @@
 import siteHeaderTwig from './site-header.twig';
 import siteHeaderData from './site-header.yml';
 import './site-header.js';
+import '@ui-site-layout/site-header/component/includes/menu-toggle/menu-toggle.js';
 
 import { main } from '@ui-navigation/main/component/menu.main.stories';
 import { brandingBlock } from '@ui-block/branding-block/component/block.branding-block.stories';

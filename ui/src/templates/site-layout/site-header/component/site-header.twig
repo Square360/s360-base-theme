@@ -4,14 +4,16 @@
       {{ site_header_branding_block }}
     </div>
 
-    {% if site_header_main_menu %}
-      <div class="site-header__main-menu">
-        <div class="site-header__menu-toggle">
-          {% include "@ui-site-layout/site-header/component/includes/menu-toggle/menu-toggle.twig" %}
-        </div>
+    <div class="site-header__menu-toggle">
+      {% include "@ui-site-layout/site-header/component/includes/menu-toggle/menu-toggle.twig" %}
+    </div>
 
-        {{ site_header_main_menu }}
-      </div>
-    {% endif %}
+    <div class="site-header__main-menu-group" id="site-header-main-menu-group" style="opacity: 0;">
+      {% if site_header_main_menu %}
+        <div class="site-header__main-menu">
+          {{ site_header_main_menu }}
+        </div>
+      {% endif %}
+    </div>
   </div>
 </header>

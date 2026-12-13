@@ -1,5 +1,6 @@
-import './includes/menu-toggle/_menu-toggle.scss';
 import './site-header.scss';
+
+import { TabTrap } from 'utils/TabTrap';
 
 Drupal.behaviors.siteHeader = {
   attach(context) {
@@ -9,20 +10,24 @@ Drupal.behaviors.siteHeader = {
     const [siteHeader] = once('site-header', '[data-js="site-header"]', context);
     if (!siteHeader) return;
 
-    const [blockMainMenu] = once('block-main-menu', '[data-js="block-main-menu"]', context);
-    if (!blockMainMenu) return;
+    const mainMenuGroup = siteHeader.querySelector('.site-header__main-menu-group');
+    if (!mainMenuGroup) return;
 
-    const menuToggle = siteHeader.querySelector('[data-js="menu-toggle"]');
-    if (!menuToggle) return;
+    // The toggle sits outside the menu group but must stay reachable in the trap.
+    // const tabTrap = new TabTrap([menuToggle, mainMenuGroup]);
 
     // Remove the opacity style.
-    blockMainMenu.style.opacity = null;
+    mainMenuGroup.style.opacity = null;
+
 
     function mqMainMenuOnChange(e) {
       // Desktop
       if (e.matches) {
         showMenu();
-        collapseMenuToggle();
+
+        siteHeader.dispatchEvent(new CustomEvent('menu-toggle-close', {
+          bubbles: true,
+        }));
       }
       // Mobile
       else {
@@ -40,40 +45,37 @@ Drupal.behaviors.siteHeader = {
     }
 
     function showMenu() {
-      blockMainMenu.setAttribute('aria-hidden', 'false');
+      // blockMainMenu.setAttribute('aria-hidden', 'false');
     }
 
     function hideMenu() {
-      blockMainMenu.setAttribute('aria-hidden', 'true');
+      // blockMainMenu.setAttribute('aria-hidden', 'true');
     }
 
-    function expandMenuToggle() {
-      menuToggle.setAttribute('aria-expanded', 'true');
-    }
+    /**
+     * **************************************************
+     * Observers
+     */
 
-    function collapseMenuToggle() {
-      menuToggle.setAttribute('aria-expanded', 'false');
-    }
+    // Fires after layout on every size change, including the initial one and
+    // late changes like web fonts or images loading, so the height never lags.
+    new ResizeObserver(setSiteHeaderHeight).observe(siteHeader);
 
     /**
      * **************************************************
      * Listeners
      */
 
-    window.addEventListener('resize', () => {
-      setSiteHeaderHeight();
-    }, { passive: true });
+    MQ_MAIN_MENU.addEventListener("change", mqMainMenuOnChange);
 
-    menuToggle.addEventListener('click', () => {
-      // Hide the menu.
-      if (menuToggle.getAttribute('aria-expanded') === 'true') {
-        hideMenu();
-        collapseMenuToggle();
-      }
-      // Show the menu.
-      else {
+    siteHeader.addEventListener('menu-toggle', (e) => {
+      const { expanded } = e.detail;
+
+      if (expanded) {
         showMenu();
-        expandMenuToggle();
+      }
+      else {
+        hideMenu();
       }
     });
 
@@ -82,8 +84,6 @@ Drupal.behaviors.siteHeader = {
      * Initialize
      */
 
-    window.dispatchEvent(new Event('resize'));
     mqMainMenuOnChange(MQ_MAIN_MENU);
-
   }
 }
