@@ -133,7 +133,7 @@ final class BookEntityHelper {
 
     $access = $parent->access('view', NULL, TRUE);
     $parent_cache = CacheableMetadata::createFromObject($parent)->addCacheableDependency($access);
-    $cache?->merge($parent_cache);
+    $cache?->addCacheableDependency($parent_cache);
 
     if (!$access->isAllowed()) {
       return NULL;

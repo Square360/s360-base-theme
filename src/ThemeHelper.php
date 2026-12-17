@@ -265,7 +265,7 @@ final class ThemeHelper {
     $metadata = CacheableMetadata::createFromRenderArray($menu);
 
     if ($cache) {
-      $metadata->merge($cache);
+      $metadata->addCacheableDependency($cache);
     }
 
     $metadata->applyTo($block);
