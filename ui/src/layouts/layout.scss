@@ -7,15 +7,6 @@
   container-name: layout;
   container-type: inline-size;
 
-  &[data-color-scheme] {
-    background-color: var(--bg-color);
-    padding-block: site-config.$scale-0;
-
-    > .layout__content {
-      padding-inline: site-config.$scale-0;
-    }
-  }
-
   &:not(.layout--one-column) {
     > .layout__content > .layout__regions {
       display: grid;
@@ -79,14 +70,19 @@
   // **************************************************
   // WIDTH: INSET
 
-  @container (width > 896px) {
-    &[class*="width-inset"] {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
+  &[class*="width-inset"] {
+    @container (width > 896px) {
+      > .layout__content {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+      }
 
       &.layout--width-inset-1 {
         > .layout__content {
-          grid-column: 2 / -2;
+          > .layout__header,
+          > .layout__regions {
+            grid-column: 2 / -2;
+          }
         }
       }
     }
@@ -109,6 +105,34 @@
           height: 100%;
         }
       }
+    }
+  }
+
+  // **************************************************
+  // COLOR SCHEMES
+
+  &[data-color-scheme] {
+    background-color: var(--bg-color);
+    padding-block: site-config.$scale-0;
+
+    > .layout__content {
+      padding-inline: site-config.$scale-0;
+    }
+  }
+
+  .layout__region[data-color-scheme] > .layout__region-item {
+    background-color: var(--bg-color);
+    padding: site-config.$scale-0;
+  }
+
+  // Offset the layout's block padding so the region item bleeds to its edge.
+  &[data-color-scheme] .layout__region[data-color-scheme] > .layout__region-item {
+    &:first-child {
+      margin-block-start: calc(#{site-config.$scale-0} * -1);
+    }
+
+    &:last-child {
+      margin-block-end: calc(#{site-config.$scale-0} * -1);
     }
   }
 }
