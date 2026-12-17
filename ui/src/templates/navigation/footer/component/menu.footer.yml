@@ -1,8 +1,10 @@
 menu_name: footer
 items:
-  - title: 'Footer Menu Link'
+  -
+    title: 'Footer Menu Link'
     url: '#'
-  - title: 'Footer Menu Label'
+  -
+    title: 'Footer Menu Label'
     url:
       isrouted: true
       routeName: <nolink>

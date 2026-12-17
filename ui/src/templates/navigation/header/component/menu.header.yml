@@ -1,4 +1,8 @@
 menu_name: header
 items:
-  - title: 'Link'
+  -
+    title: 'Header Link 1'
+    url: '#'
+  -
+    title: 'Header Link 2'
     url: '#'

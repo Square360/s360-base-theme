@@ -1,4 +1,8 @@
 menu_name: corporate
 items:
-  - title: 'Link 1'
+  -
+    title: 'Corporate Link 1'
+    url: '#'
+  -
+    title: 'Corporate Link 2'
     url: '#'

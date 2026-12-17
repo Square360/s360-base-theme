@@ -1,8 +1,11 @@
 menu_name: social
 items:
-  - title: 'x-twitter'
+  -
+    title: 'x-twitter'
     url: '#'
-  - title: 'facebook'
+  -
+    title: 'facebook'
     url: '#'
-  - title: 'instagram'
+  -
+    title: 'instagram'
     url: '#'
