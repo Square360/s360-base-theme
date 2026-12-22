@@ -54,13 +54,16 @@ for (const { uiRoot } of themeGroups) {
   await mkdir(dist, { recursive: true });
 }
 
-const buildOptions = entryBuilds.map(({ uiRoot, entryName, entryFile }) => ({
+const buildOptions = entryBuilds.map(({ uiRoot, entryName, entryFile }, index) => ({
   configFile: false,
   ...createViteConfig({
     uiRoot,
     entries: { [entryName]: entryFile },
     mode,
     watch,
+    // Images are per theme, not per entry: a production build emits them once,
+    // with the theme's first entry. Watch mode keeps them on every rebuild.
+    images: watch || entryBuilds[index - 1]?.uiRoot !== uiRoot,
   }),
 }));
 

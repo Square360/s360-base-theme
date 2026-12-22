@@ -172,6 +172,30 @@ function cssOutputPathPlugin() {
 }
 
 /**
+ * Wraps each script in a self-executing function, as webpack did.
+ *
+ * Drupal loads these files as classic scripts, so an unwrapped top-level name
+ * becomes a global shared with every other script on the page. Two built-in
+ * options don't work here: format 'iife' moves the CSS into the JavaScript, and
+ * output.banner/footer is added before terser, which can unwrap it again.
+ *
+ * @returns {import('vite').Plugin} Vite plugin.
+ */
+function wrapScriptsPlugin() {
+  return {
+    name: 'wrap-scripts',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type === 'chunk' && chunk.code.trim()) {
+          chunk.code = `(() => {\n${chunk.code}\n})();\n`;
+        }
+      }
+    }
+  };
+}
+
+/**
  * Includes all theme images in the Vite build.
  *
  * This replaces Webpack's require.context() behavior so that
@@ -271,13 +295,15 @@ function svgSpritePlugin(uiRoot) {
  * @param {Record<string, string>} [options.entries] Entry names mapped to source paths.
  * @param {'development'|'production'} [options.mode='production'] Build mode.
  * @param {boolean} [options.watch=false] Whether to enable Rollup watch mode.
+ * @param {boolean} [options.images=true] Whether this build also emits src/images and the icon sprite.
  * @returns {import('vite').UserConfig} Vite configuration object.
  */
 export function createViteConfig({
   uiRoot = baseUiRoot,
   entries = getEntries(uiRoot),
   mode = 'production',
-  watch = false
+  watch = false,
+  images = true
 } = {}) {
   const isProduction = mode === 'production';
   const aliases = {
@@ -311,22 +337,16 @@ export function createViteConfig({
     plugins: [
       cssUrlFilterPlugin(),
       inlineFontsPlugin(),
-      copyThemeImagesPlugin(uiRoot),
-      svgSpritePlugin(uiRoot),
+      ...(images ? [copyThemeImagesPlugin(uiRoot), svgSpritePlugin(uiRoot)] : []),
       ViteImageOptimizer({
         exclude: /sprite\.svg$/,
-        mozjpeg: { quality: 75 },
-        pngquant: { quality: [0.65, 0.9], speed: 4 },
-        svgo: {
-          plugins: [
-            { name: 'removeViewBox', active: false },
-            { name: 'removeEmptyAttrs', active: false }
-          ]
-        },
-        gifsicle: { optimizationLevel: 7, interlaced: false },
-        optipng: { optimizationLevel: 7 }
+        // Option names are the file extensions; the default quality is 100.
+        jpg: { quality: 75, mozjpeg: true },
+        jpeg: { quality: 75, mozjpeg: true },
+        png: { quality: 80 }
       }),
       cssOutputPathPlugin(),
+      wrapScriptsPlugin(),
     ],
 
     build: {
